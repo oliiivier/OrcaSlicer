@@ -524,16 +524,43 @@ header svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke
   }
 
   // ---- Pasted / dropped images
+  // Claude refuses an image over 5 MB and scales down one over 1568 px: a phone photo is often
+  // both. Such an image is attached as a JPEG of that size; a small one is attached as is.
+  var MAX_IMAGE_SIDE = 1568;
+  var MAX_IMAGE_BYTES = 1024 * 1024;
+
+  function attach(mediaType, dataUrl) {
+    attachments.push({ media_type: mediaType, data: dataUrl.substring(dataUrl.indexOf(",") + 1) });
+    renderAttachments();
+  }
+
   function addImageFile(file) {
     if (!file || !/^image\/(png|jpeg|gif|webp)$/.test(file.type))
       return;
-    var reader = new FileReader();
-    reader.onload = function () {
-      var url = String(reader.result);
-      attachments.push({ media_type: file.type, data: url.substring(url.indexOf(",") + 1) });
-      renderAttachments();
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      var side = Math.max(img.naturalWidth, img.naturalHeight);
+      if (side <= MAX_IMAGE_SIDE && file.size <= MAX_IMAGE_BYTES) {
+        URL.revokeObjectURL(url);
+        var reader = new FileReader();
+        reader.onload = function () { attach(file.type, String(reader.result)); };
+        reader.readAsDataURL(file);
+        return;
+      }
+      var scale = Math.min(1, MAX_IMAGE_SIDE / side);
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.naturalWidth * scale);
+      canvas.height = Math.round(img.naturalHeight * scale);
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fff"; // JPEG has no transparency
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height); // turned as the photo's EXIF says
+      URL.revokeObjectURL(url);
+      attach("image/jpeg", canvas.toDataURL("image/jpeg", 0.85));
     };
-    reader.readAsDataURL(file);
+    img.onerror = function () { URL.revokeObjectURL(url); };
+    img.src = url;
   }
 
   function renderAttachments() {

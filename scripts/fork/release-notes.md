@@ -1,7 +1,17 @@
 Test build of the fork [oliiivier/OrcaSlicer](https://github.com/oliiivier/OrcaSlicer) (branch `ai-assistant`):
 Snapmaker Orca with an AI assistant. Unsigned and unofficial: neither Snapmaker nor Anthropic distributes it.
 
-## New in v2.4.1-ai.3
+## New in v2.4.1-ai.4
+
+- **Windows: photos dropped into the chat are sent to Claude** (they failed with "Could not send the message to
+  Claude Code"). The same fix applies to the *3D view* and *Window* captures.
+- Large photos (from a phone) are scaled down to 1568 px before sending, as the Claude API recommends.
+- **Windows: Claude Code is found in the user folder** (`%USERPROFILE%\.local\bin`), in WinGet's links and on
+  the PATH saved in the registry.
+- The "Claude Code not found" notice goes away as soon as the path is set in *Help → AI Assistant*, without
+  restarting the slicer.
+
+## Already in v2.4.1-ai.3
 
 - **The assistant works on the whole project**, always through the slicer's own commands and after your
   confirmation:
@@ -59,15 +69,16 @@ No macOS build for now.
 
 ## To test on each system
 
-1. Ask the assistant to save the project under a new name, then to export the G-code: confirmation, files
+1. Drop a phone photo into the chat (Windows especially): Claude receives and describes it.
+2. Ask the assistant to save the project under a new name, then to export the G-code: confirmation, files
    written.
-2. Ask it to add a pause at a layer of the sliced plate: the pause shows on the preview slider.
-3. Ask it to select another filament preset, then to save it as a user preset.
-4. Ask it to show the sliced preview of the first layers: the *Preview* tab opens on those layers.
-5. The *Claude* button opens the chat and turns the MCP server on; *Help → AI Assistant* shows the Claude
+3. Ask it to add a pause at a layer of the sliced plate: the pause shows on the preview slider.
+4. Ask it to select another filament preset, then to save it as a user preset.
+5. Ask it to show the sliced preview of the first layers: the *Preview* tab opens on those layers.
+6. The *Claude* button opens the chat and turns the MCP server on; *Help → AI Assistant* shows the Claude
    Code in use ("Used by the chat: …"), especially for an npm install (Windows `claude.cmd`).
-6. Switching floating ↔ docked (button in the chat header) without a blank page or a crash.
-7. *3D view* and *Window* captures.
-8. Tabs are back after restarting the slicer.
+7. Switching floating ↔ docked (button in the chat header) without a blank page or a crash.
+8. *3D view* and *Window* captures.
+9. Tabs are back after restarting the slicer.
 
 Tested on Linux only so far.

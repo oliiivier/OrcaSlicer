@@ -15,6 +15,7 @@
 #include <wx/msw/registry.h>
 #endif
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -30,6 +31,10 @@ constexpr int    POLL_MS          = 30;
 constexpr size_t STDERR_TAIL_SIZE = 4096;
 // A stdin write blocked longer than this means the CLI stopped reading.
 constexpr long WRITE_TIMEOUT_MS = 5000;
+// Windows: wxWidgets makes the stdin pipe non-blocking, and such a pipe takes nothing from a
+// write larger than the room left in its buffer (4 KB by default): messages are written in
+// small pieces, which go in as soon as the CLI has read a little.
+constexpr size_t WRITE_CHUNK_SIZE = 1024;
 
 void read_stream(wxInputStream* in, std::string& out)
 {
@@ -292,21 +297,23 @@ bool ClaudeProcess::send(const nlohmann::json& msg)
     if (out == nullptr)
         return false;
 
-    const std::string line  = msg.dump() + "\n";
-    size_t            done  = 0;
-    const wxLongLong  start = wxGetLocalTimeMillis();
-    // The pipe may accept only part of a large message (pasted image) at a time.
+    const std::string line          = msg.dump() + "\n";
+    size_t            done          = 0;
+    wxLongLong        last_progress = wxGetLocalTimeMillis();
+    // The pipe takes a large message (pasted image) a piece at a time, as the CLI reads it.
     while (done < line.size()) {
-        out->Write(line.data() + done, line.size() - done);
+        out->Write(line.data() + done, std::min(line.size() - done, WRITE_CHUNK_SIZE));
         const size_t n = out->LastWrite();
         done += n;
-        if (n == 0) {
-            if (out->GetLastError() != wxSTREAM_NO_ERROR && out->GetLastError() != wxSTREAM_EOF)
-                return false;
-            if (wxGetLocalTimeMillis() - start > WRITE_TIMEOUT_MS)
-                return false;
-            wxMilliSleep(1);
+        if (n > 0) {
+            last_progress = wxGetLocalTimeMillis();
+            continue;
         }
+        if (out->GetLastError() != wxSTREAM_NO_ERROR && out->GetLastError() != wxSTREAM_EOF)
+            return false;
+        if (wxGetLocalTimeMillis() - last_progress > WRITE_TIMEOUT_MS)
+            return false;
+        wxMilliSleep(1);
     }
     return true;
 }

@@ -373,7 +373,8 @@ chat reopened, CLI started). The path can be forced in the *AI Assistant* dialog
 Tabs: one conversation (Claude Code session, resumed with `--resume`) per tab, saved with what they display in
 `ai_assistant/chats.json`. The CLI of an inactive tab with no reply in progress is stopped, then restarted on its
 next message. Buttons capture the 3D view (read back from OpenGL) or the whole window, attached to the next
-message. Model choice under the input field, as in the VS Code extension: list given by the CLI (`initialize`
+message. A pasted or dropped image over 1 MB or 1568 px (a phone photo) is attached as a JPEG at most 1568 px
+wide or high: the API refuses images over 5 MB. Model choice under the input field, as in the VS Code extension: list given by the CLI (`initialize`
 control request, kept in `chats.json`), choice remembered (`chat_model` in the `ai_assistant` section of the
 configuration), passed with `--model` at launch and applied to CLIs already running with `set_model`. The MCP
 configuration given to the CLI (with its token) is written to `ai_assistant/claude_mcp_<tab>.json`, readable by
