@@ -38,7 +38,7 @@ possible.
 | `src/slic3r/CMakeLists.txt`     | `include(AIAssistant/AIAssistant.cmake OPTIONAL)` after `encoding_check(libslic3r_gui)` |
 | `src/slic3r/GUI/MainFrame.cpp`  | include of `AIAssistant.hpp` + call to `append_menu_items()` at the end of `generate_help_menu()` |
 | `src/slic3r/GUI/BBLTopbar.cpp`  | include of `AIAssistant.hpp` + `add_topbar_button()` after *Calibration* in `Init()`, `rescale_topbar_button()` in `Rescale()` |
-| `src/slic3r/GUI/GLCanvas3D.cpp` | include of `ScreenCapture.hpp` + `ScreenCapture::on_canvas_frame()` right before `SwapBuffers()` in `render()` |
+| `src/slic3r/GUI/GLCanvas3D.cpp` | include of `ScreenCapture.hpp` + `ScreenCapture::on_canvas_frame()` right before each `SwapBuffers()` of `render()` |
 | `src/slic3r/GUI/GUI_ObjectList.cpp` | Linux: slicer colours for the object list (the GTK theme can be light while the slicer is dark) |
 | `src/dev-utils/platform/unix/build_linux_image.sh.in` | `chmod a+x` instead of `ug+x` on the two launchers: appimagetool refuses an AppDir whose executables others cannot run (fix for upstream as well) |
 | `src/libslic3r/GCode.cpp`, `GCode.hpp` | With *Exclude objects*, the prime tower is declared to Klipper as `wipe_tower` and its extrusions are labeled (`m_label_wipe_tower`, in `append_tcr2()` and `set_object_info()`); not behind `#ifdef`, since it changes the G-code (fix for upstream as well) |
