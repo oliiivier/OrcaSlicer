@@ -1,7 +1,14 @@
 Test build of the fork [oliiivier/OrcaSlicer](https://github.com/oliiivier/OrcaSlicer) (branch `ai-assistant`):
 Snapmaker Orca with an AI assistant. Unsigned and unofficial: neither Snapmaker nor Anthropic distributes it.
 
-## New in v2.4.1-ai.4
+## New in v2.5.0-ai.1
+
+- **Updated to Snapmaker Orca 2.5.0** (upstream `main`, including 2.4.2 and 2.4.3). See
+  [Snapmaker's releases](https://github.com/Snapmaker/OrcaSlicer/releases) for what it brings.
+- The assistant is unchanged. The prime tower labels (*Exclude objects*) and the capture of the 3D view were
+  adapted to upstream's new G-code generation and rendering code: please check both.
+
+## Already in v2.4.1-ai.4
 
 - **Windows: photos dropped into the chat are sent to Claude** (they failed with "Could not send the message to
   Claude Code"). The same fix applies to the *3D view* and *Window* captures.
